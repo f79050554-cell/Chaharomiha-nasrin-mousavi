@@ -11,7 +11,6 @@
 <meta name="copyright" content="چهارمی‌های نسرین موسوی">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تخته جادویی ریاضی</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap">
 <style>
 :root{--bg:#f6f3fc;--bar:#fff;--chip:#ece6fb;--chip-on:#cdbff3;--text:#2b2340;--paper:#fff;--line:#e3ddf3;--b1:#f6c391;--b2:#e9a1a8;--b3:#b9a5e6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181426;--bar:#241e38;--chip:#342b52;--chip-on:#5a4a94;--text:#efeaff;--paper:#1f1a30;--line:#3a3158}}
@@ -290,6 +289,61 @@ async function startRec(){
  }catch(e){recUI(false);toast('ضبط شروع نشد')}}
 $('recBtn').onclick=()=>{if(rec&&rec.state!='inactive')rec.stop();else startRec()};
 addEventListener('resize',fit);fit();
+</script>
+<style>
+#mx{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:center;justify-content:center;padding:10px}
+#mxb{background:var(--bar);border-radius:18px;padding:12px;width:100%;max-width:420px;max-height:100%;overflow:auto;text-align:center;direction:rtl}
+#mxb .r{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0;align-items:center}
+#mxb svg{max-width:100%;height:auto}#mxb input[type=number]{width:60px}
+#cam{position:fixed;left:10px;bottom:70px;width:130px;border-radius:14px;border:3px solid #8a6fe0;z-index:15;display:none;transform:scaleX(-1);touch-action:none}
+</style>
+<div id="mx"><div id="mxb"><div class="r"><button data-x="s">🔵 شکل کسری</button><button data-x="g">🍕 بازی کسرها</button><button data-x="a">📐 محیط و مساحت</button><button data-x="c">✖ بستن</button></div><div id="mxc"></div></div></div>
+<video id="cam" muted playsinline autoplay></video>
+<script>
+(()=>{
+const q=i=>document.getElementById(i),F=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.','٫'),R=n=>Math.floor(Math.random()*n);
+const bar=q('recBtn').parentNode,mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.insertBefore(b,q('upload'));return b};
+const frac=(k,n,d,tap)=>{let s='';for(let i=0;i<d;i++){const c=`fill="${(tap?tap.has(i):i<n)?'#f29b4b':'#fff'}" stroke="#4a3b80" stroke-width="2" data-i="${i}"`;
+ if(k){s+=`<rect x="${5+i*200/d}" y="50" width="${200/d}" height="60" ${c}/>`}else{const p=j=>{const a=j/d*2*Math.PI-Math.PI/2;return (105+75*Math.cos(a))+' '+(80+75*Math.sin(a))};s+=`<path d="M105 80L${p(i)}A75 75 0 0 1 ${p(i+1)}Z" ${c}/>`}}
+ return `<svg width="210" height="160" viewBox="0 0 210 160">${s}</svg>`};
+const fr=(n,d)=>`<b style="display:inline-block;text-align:center;font-size:24px;vertical-align:middle"><div style="border-bottom:3px solid">${F(n)}</div><div>${F(d)}</div></b>`;
+const C=()=>q('mxc'),close=()=>q('mx').style.display='none';
+function shapes(){C().innerHTML=`<div class="r"><select id="sk"><option value="0">دایره</option><option value="1">نوار</option></select>صورت <input id="sn" type="number" value="1" min="0">مخرج <input id="sd" type="number" value="4" min="1"></div><div id="sv"></div><div class="r"><button id="sadd">افزودن به تخته</button></div>`;
+ let h;const up=()=>{const d=Math.min(24,Math.max(1,+q('sd').value||1)),n=Math.min(d,Math.max(0,+q('sn').value||0));h=frac(+q('sk').value,n,d)+`<div style="text-align:center;direction:rtl">${fr(n,d)}</div>`;q('sv').innerHTML=h};
+ C().oninput=up;up();q('sadd').onclick=()=>{add(h);close()}}
+let no,score;
+function game(){no=0;score=0;C().oninput=null;next()}
+function next(){if(no==10){C().innerHTML=`<h3>🎉 امتیاز شما ${F(score)} از ۱۰</h3><button id="ag">دوباره</button>`;q('ag').onclick=game;return}
+ no++;const d=2+R(7),n=1+R(d-1),k=R(2),head=`<div>سؤال ${F(no)} از ۱۰ | امتیاز ${F(score)}</div>`;let done=false;
+ const end=ok=>{if(done)return;done=true;if(ok)score++;q('fb').innerHTML=ok?'آفرین! ⭐':'پاسخ درست: '+fr(n,d);setTimeout(()=>{if(q('fb'))next()},1600)};
+ if(no%2){const o=new Set([n+'/'+d]);for(const c of [(d-n)+'/'+d,n+'/'+(d+1),(n+1)+'/'+d,d+'/'+n,n+'/'+(d+2)])if(o.size<4)o.add(c);
+  C().innerHTML=head+`<p>کدام کسر رنگ شده است؟</p>${frac(k,n,d)}<div class="r">${[...o].sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${fr(...v.split('/'))}</button>`).join('')}</div><div id="fb"></div>`;
+  C().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>end(b.dataset.v==n+'/'+d))}
+ else{const t=new Set();C().innerHTML=head+`<p>این کسر را رنگ کن: ${fr(n,d)}</p><div id="tp"></div><button id="ok">بررسی</button><div id="fb"></div>`;
+  const up=()=>q('tp').innerHTML=frac(k,0,d,t);up();q('tp').onclick=e=>{const i=e.target.dataset.i;if(i===undefined||done)return;t.has(+i)?t.delete(+i):t.add(+i);up()};q('ok').onclick=()=>end(t.size==n)}}
+function area(){C().innerHTML=`<div class="r"><select id="ak"><option value="q">مربع</option><option value="r">مستطیل</option><option value="t">مثلث قائم‌الزاویه</option><option value="p">متوازی‌الاضلاع</option></select></div><div class="r">قاعده <input id="aa" type="number" value="6">ارتفاع <input id="ab" type="number" value="4"><span id="cw">ضلع کناری <input id="ac" type="number" value="5"></span></div><label><input id="an" type="checkbox"> نمایش پاسخ</label><div id="av"></div><div class="r"><button id="aadd">افزودن به تخته</button></div>`;
+ let h;const up=()=>{const k=q('ak').value,a=Math.max(1,+q('aa').value||1),b=k=='q'?a:Math.max(1,+q('ab').value||1),c=Math.max(b,+q('ac').value||b);q('cw').style.display=k=='p'?'':'none';q('ab').disabled=k=='q';
+  const sk=k=='p'?Math.sqrt(c*c-b*b):0,s=Math.min(170/(a+sk),110/b),w=a*s,H=b*s,x=sk*s,X=35,Y=20;
+  const pts=k=='t'?[[0,0],[w,H],[0,H]]:[[x,0],[x+w,0],[w,H],[0,H]];
+  const P=k=='t'?a+b+Math.hypot(a,b):k=='p'?2*(a+c):2*(a+b),S=k=='t'?a*b/2:a*b,r=v=>F(Math.round(v*10)/10);
+  const tx=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="16" fill="currentColor">${t}</text>`;
+  h=`<svg width="240" height="165" viewBox="0 0 240 165"><polygon points="${pts.map(p=>(p[0]+X)+','+(p[1]+Y)).join(' ')}" fill="#b9a5e6aa" stroke="#4a3b80" stroke-width="3"/>${tx(X+w/2,Y+H+20,F(a))}`+
+   (k=='p'?`<path d="M${X+x} ${Y}v${H}" stroke="#e5484d" stroke-dasharray="5"/>${tx(X+x+12,Y+H/2,F(b))}${tx(X+x/2-12,Y+H/2,F(c))}`:tx(X-15,Y+H/2,F(b)))+`</svg>`+
+   (q('an').checked?`<div style="direction:rtl;text-align:center;font-size:18px">محیط ${Number.isInteger(P)?'=':'≈'} ${r(P)}<br>مساحت = ${r(S)}</div>`:'');q('av').innerHTML=h};
+ C().oninput=up;C().onchange=up;up();q('aadd').onclick=()=>{add(h);close()}}
+const go={s:shapes,g:game,a:area};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{C().oninput=C().onchange=null;b.dataset.x=='c'?(close(),C().innerHTML=''):go[b.dataset.x]()});
+mk('🍕 کسر و مساحت',()=>{q('mx').style.display='flex';shapes()});
+let cr,st;const v=q('cam');
+const cb=mk('🎥 ضبط دوربین',async()=>{if(cr){if(cr.state!='inactive')cr.stop();return}if(st)return;
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});v.srcObject=st;v.style.display='block';
+  const t=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),ch=[];cr=new MediaRecorder(st,t?{mimeType:t}:{});
+  cr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  cr.onstop=()=>{const ty=cr.mimeType||'video/webm',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:ty}));a.download='camera-'+Date.now()+(ty.includes('mp4')?'.mp4':'.webm');document.body.appendChild(a);a.click();a.remove();stop();toast('فیلم دوربین ذخیره شد')};
+  cr.start(1000);cb.textContent='⏹ پایان دوربین'}catch(e){stop();toast('دوربین باز نشد. لینک را در کروم باز کنید و اجازهٔ دوربین و میکروفون بدهید.',7000)}});
+function stop(){st&&st.getTracks().forEach(t=>t.stop());st=cr=null;v.style.display='none';cb.textContent='🎥 ضبط دوربین'}
+v.onpointermove=e=>{if(e.buttons){v.style.left=e.clientX-65+'px';v.style.top=e.clientY-50+'px';v.style.bottom='auto'}};v.onpointerdown=e=>v.setPointerCapture(e.pointerId);
+})();
 </script>
 </body>
 </html>
