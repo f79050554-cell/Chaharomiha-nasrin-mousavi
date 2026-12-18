@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<!--
+  تخته جادویی ریاضی — طراح: نسرین موسوی — چهارمی‌های نسرین موسوی
+  https://eitaa.com/class4_mosavi
+  © تمام حقوق این طراحی متعلق به نسرین موسوی است.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="author" content="نسرین موسوی">
+<meta name="copyright" content="چهارمی‌های نسرین موسوی">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تخته جادویی ریاضی</title>
+<style>
+:root{--bg:#f6f3fc;--bar:#fff;--chip:#ece6fb;--chip-on:#cdbff3;--text:#2b2340;--paper:#fff;--line:#e3ddf3;--b1:#f6c391;--b2:#e9a1a8;--b3:#b9a5e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181426;--bar:#241e38;--chip:#342b52;--chip-on:#5a4a94;--text:#efeaff;--paper:#1f1a30;--line:#3a3158}}
+:root[data-theme="dark"]{--bg:#181426;--bar:#241e38;--chip:#342b52;--chip-on:#5a4a94;--text:#efeaff;--paper:#1f1a30;--line:#3a3158}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.bar,.tabs{display:flex;gap:6px;padding:7px 8px;background:var(--bar);overflow-x:auto;align-items:center;flex-shrink:0;scrollbar-width:none}
+.bar::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+button,select{font:inherit;font-size:13px;color:var(--text);background:var(--chip);border:0;border-radius:12px;padding:8px 11px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+button.on{background:var(--chip-on);font-weight:600}
+button:disabled{opacity:.4}
+.sep{width:1px;height:26px;background:var(--line);flex-shrink:0}
+input[type=color]{width:32px;height:32px;border:0;padding:0;border-radius:50%;background:none;flex-shrink:0}
+input[type=range]{width:80px;flex-shrink:0}
+input[type=number]{width:70px;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--text)}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);padding:0}
+.wrap{flex:1;margin:6px 8px;border-radius:20px;padding:4px;background:linear-gradient(135deg,var(--b1),var(--b2),var(--b3));min-height:0}
+.paper{position:relative;width:100%;height:100%;border-radius:17px;background:var(--paper);overflow:hidden}
+.paper[data-bg=lines]{background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px}
+.paper[data-bg=dots]{background-image:radial-gradient(circle,#9a8fc0 1.6px,transparent 2.2px);background-size:28px 28px}
+.paper[data-bg=grid]{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1}
+.paper.move canvas{pointer-events:none}
+.layer{position:absolute;inset:0;z-index:2;direction:ltr;touch-action:none}
+.paper:not(.move) .layer{pointer-events:none}
+.obj{position:absolute;transform-origin:0 0;cursor:grab;user-select:none;-webkit-user-select:none;color:var(--text)}
+.obj.sel{outline:2px dashed #8a6fe0;outline-offset:5px}
+.rh{position:absolute;z-index:3;width:28px;height:28px;border-radius:50%;background:#8a6fe0;border:3px solid #fff;box-shadow:0 1px 4px #0006;touch-action:none;cursor:nwse-resize;display:none;transform:translate(-50%,-50%)}
+.obj.em{font-size:56px;line-height:1}
+.obj.tx{font-size:48px;font-weight:600;line-height:1}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:420px}
+.ld{display:grid;grid-template-columns:auto auto;font-size:30px;font-weight:600;line-height:1.35}
+.dv,.st{padding:4px 12px 4px 6px;border-right:3px solid var(--text);text-align:left}
+.dr{padding:4px 16px;border-bottom:3px solid var(--text)}
+.qt{padding:4px 16px;min-height:46px}
+.st{min-height:110px}.c{display:inline-block;width:.8em;text-align:center}.rm{font-size:14px}
+.ph{position:absolute;z-index:3;width:30px;height:30px;border-radius:50%;background:#2fa36b;color:#fff;border:3px solid #fff;box-shadow:0 1px 4px #0006;font-size:22px;font-weight:700;line-height:1;align-items:center;justify-content:center;cursor:pointer;touch-action:none;display:none;transform:translate(-50%,-50%);user-select:none}
+.obj svg{display:block}
+.pv{border-collapse:collapse;direction:rtl;font-size:16px;background:var(--paper)}
+.pv td,.pv th{border:2px solid var(--text);padding:6px 10px;text-align:center;min-width:64px}
+.pv td{height:50px;font-size:28px}.pv th.p{background:var(--chip)}
+.dock{background:var(--bar);flex-shrink:0}
+.pn{padding:6px 10px 10px;max-height:32vh;overflow:auto;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0;flex-wrap:wrap}
+.row b{min-width:68px}.cn{min-width:34px;text-align:center;font-weight:600}
+.lib{display:flex;flex-wrap:wrap;gap:6px}
+.em1{font-size:26px;padding:3px 8px}
+[hidden]{display:none!important}
+button.rec{background:#e5484d;color:#fff;font-weight:600}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50;max-width:90vw;background:#2b2340;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;text-align:center;box-shadow:0 4px 14px #0005}
+.credit2{margin-inline-start:auto;font-size:11px;color:var(--text);opacity:.7;text-decoration:none;white-space:nowrap;flex-shrink:0;padding:4px 8px}
+.credit{position:absolute;left:10px;bottom:6px;z-index:5;font-size:11px;color:var(--text);opacity:.65;text-decoration:none;padding:2px 6px;border-radius:8px;background:var(--paper)}
+.credit:hover{opacity:1}
+
+/* ===== چیدمان تب‌بندی‌شده ===== */
+.nav{display:flex;gap:4px;padding:8px 8px 6px;background:linear-gradient(135deg,#4b3a9c,#7b5fd0);flex-shrink:0}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:14px;background:transparent;color:#fff;font-size:12px;min-width:0}
+.nav button i{font-style:normal;font-size:20px;line-height:1}
+.nav button.act{background:#fff;color:#4b3a9c;font-weight:700}
+.sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:var(--bar);border-bottom:1px solid var(--line);flex-shrink:0;max-height:30vh;overflow:auto}
+.sub[hidden]{display:none!important}.sub>div[hidden]{display:none!important}
+.sub .lbl{font-size:12px;opacity:.7}
+.sub .credit2{margin:0;font-size:14px;opacity:1}
+.tg{flex-shrink:0;width:100%;background:var(--bar);border:0;border-radius:0 0 14px 14px;padding:2px;font-size:14px;opacity:.7}
+
+/* ===== نئونی فضایی + سه‌بعدی ===== */
+:root:not([data-theme="light"]):not(#z){--bg:#0b0820;--bar:#140e30;--chip:#2a1f5e;--chip-on:#5a3fe0;--text:#eaf6ff;--paper:#0a0724;--line:#2a2f7a;--b1:#00e5ff;--b2:#b14cff;--b3:#ff3ea5}
+body{background:radial-gradient(ellipse at 15% 0%,#2b1370 0%,#0b0820 55%,#04030f 100%)}
+:root:not([data-theme="light"]):not(#z) .paper:not([data-bg=lines]):not([data-bg=grid]):not([data-bg=dots]){background-image:radial-gradient(1.6px 1.6px at 18px 26px,#fff,transparent),radial-gradient(1px 1px at 70px 90px,#8ff,transparent),radial-gradient(1.4px 1.4px at 130px 40px,#f9f,transparent),radial-gradient(1px 1px at 100px 140px,#fff,transparent),radial-gradient(1.2px 1.2px at 40px 120px,#ff9,transparent);background-size:160px 160px}
+.wrap{box-shadow:0 0 16px #b14cff99,0 0 34px #00e5ff55}
+.nav{background:linear-gradient(135deg,#3a1d9c,#7a2fd8 55%,#0fb8d8)}
+button,select{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%);box-shadow:0 3px 0 rgba(0,0,0,.4),0 6px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+button.on{background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%);box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 14px #00e5ffaa,inset 0 1px 0 #fff6}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.nav button,.tg{background-image:none;box-shadow:none}
+.nav button.act{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 14px #fff9}
+.sw{background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8),transparent 50%)!important}
+.obj svg{filter:drop-shadow(0 5px 4px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(120,200,255,.25))}
+.obj.em{text-shadow:0 5px 5px rgba(0,0,0,.5)}
+.obj.sel{outline-color:#00e5ff}.obj[data-lock="1"]{outline:2px solid #ffb703;outline-offset:5px}
+.rin{transform-origin:50% 50%}
+.rh,.ph,.dl,.ro,.cm{z-index:99999}
+.dl,.ro{position:absolute;display:none;width:32px;height:32px;border-radius:50%;color:#fff;border:3px solid #fff;box-shadow:0 2px 6px #0007;align-items:center;justify-content:center;font-size:17px;font-weight:700;transform:translate(-50%,-50%);cursor:pointer;touch-action:none;user-select:none}
+.dl{background:#e5484d}.ro{background:#f29b2b}
+.cm{position:absolute;display:none;gap:2px;padding:4px 6px;background:#fff;border-radius:18px;box-shadow:0 4px 14px #0006;transform:translate(-50%,-100%);direction:rtl;white-space:nowrap;touch-action:none}
+.cm button{background:none!important;box-shadow:none!important;color:#2b2340;padding:6px 8px;font-size:13px}
+
+.at{border-collapse:collapse;direction:rtl;font-size:20px;font-weight:700}
+.at td,.at th{border:2px solid #f08a2d;min-width:44px;height:42px;padding:0 6px;text-align:center}
+.at th{background:rgba(240,138,45,.2)}
+.at th.c0{background:linear-gradient(180deg,#ffa24d,#e8771a);color:#fff;line-height:1}
+.at th.c0 svg,.at th.c0 b{display:block;margin:auto}.at th.c0 b{font-size:20px}
+.sym svg{display:block}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-tool="move" class="on">✋ جابجایی</button>
+  <button data-tool="pen">✏️ قلم</button>
+  <button data-tool="eraser">🧽 پاک‌کن</button>
+  <button data-tool="line">╱ خط</button>
+  <button data-tool="rect">▭</button>
+  <button data-tool="ellipse">◯</button>
+  <span class="sep"></span>
+  <input type="color" id="color" value="#5b3fc4" aria-label="رنگ">
+  <button class="sw" style="background:#1f1f1f" data-c="#1f1f1f"></button>
+  <button class="sw" style="background:#e5484d" data-c="#e5484d"></button>
+  <button class="sw" style="background:#2f7de1" data-c="#2f7de1"></button>
+  <button class="sw" style="background:#2fa36b" data-c="#2fa36b"></button>
+  <input type="range" id="size" min="1" max="30" value="4" aria-label="ضخامت">
+  <span class="sep"></span>
+  <button id="undo">↶</button><button id="redo">↷</button>
+  <span class="sep"></span>
+  <button id="big" disabled>➕ بزرگ‌تر</button>
+  <button id="small" disabled>➖ کوچک‌تر</button>
+  <button id="copy" disabled>⧉ کپی</button>
+  <button id="ungroup" disabled>🧩 جدا کردن</button>
+  <button id="del" disabled>✖ حذف</button>
+  <span class="sep"></span>
+  <select id="bg"><option value="">ساده</option><option value="lines">خط‌دار</option><option value="grid">شطرنجی</option><option value="dots">نقطه‌ای</option></select>
+  <button id="clear">🗑 پاک‌کردن همه</button>
+  <button id="upload">📁 آپلود فایل</button>
+  <button id="recBtn">⏺ ضبط تصویر</button>
+  <input type="file" id="fileIn" accept="image/*,application/pdf" multiple hidden>
+  <button id="theme">🌓</button>
+  <a class="credit2" href="https://eitaa.com/class4_mosavi" target="_blank" rel="noopener">چهارمی‌های نسرین موسوی</a>
+</div>
+<div class="wrap"><div class="paper move" id="paper"><canvas id="cv"></canvas><div class="layer" id="layer"></div><a class="credit" href="https://eitaa.com/class4_mosavi" target="_blank" rel="noopener">چهارمی‌های نسرین موسوی</a></div></div>
+<div class="dock">
+  <div class="tabs">
+    <button data-p="blocks">🧊 ده‌تایی و صدتایی</button>
+    <button data-p="shapes">🍎 شکل و میوه</button>
+    <button data-p="axis">📏 محور</button>
+    <button data-p="div">➗ تقسیم چکشی</button>
+    <button data-p="money">💰 پول</button>
+    <button data-p="pv">🔢 ارزش مکانی</button>
+    <button data-p="sym">➕ علامت و عدد</button>
+    <button data-p="tbl">🧮 جدول جمع و تفریق</button>
+    <button data-p="symm">🦋 تقارن</button>
+  </div>
+  <div class="pn" id="pn" hidden>
+    <div class="sec" id="s-blocks" hidden>
+      <div id="brows"></div>
+      <div class="row"><button id="addBlocks">افزودن به صفحه</button><span>عدد: <b id="tot">۰</b></span></div>
+    </div>
+    <div class="sec" id="s-shapes" hidden>
+      <div class="row" id="cats"></div><div class="lib" id="lib"></div>
+    </div>
+    <div class="sec" id="s-axis" hidden>
+      <div class="row"><select id="axt"><option value="h">محور افقی</option><option value="v">محور عمودی</option><option value="xy">محور مختصات</option></select> از <input type="number" id="ax1" value="0"> تا <input type="number" id="ax2" value="10"> گام <input type="number" id="ax3" value="1" step="any">
+      <button id="addAxis">افزودن محور</button><span id="axmsg"></span></div>
+    </div>
+    <div class="sec" id="s-div" hidden>
+      <div class="row">مقسوم <input type="number" id="d1" value="156"> مقسوم‌علیه <input type="number" id="d2" value="12">
+      <label><input type="checkbox" id="d3"> نمایش مراحل و جواب</label><button id="addDiv">افزودن تقسیم</button></div>
+    </div>
+    <div class="sec" id="s-money" hidden>
+      <div id="mrows"></div>
+      <div class="row"><button id="addMoney">افزودن به صفحه</button><span>جمع: <b id="mtot">۰</b> ریال = <b id="mtom">۰</b> تومان</span></div>
+    </div>
+    <div class="sec" id="s-pv" hidden>
+      <div class="row">عدد (اختیاری، تا ۹٬۹۹۹٬۹۹۹) <input type="number" id="pvn" min="0" max="9999999"> <button id="addPV">افزودن جدول</button></div>
+    </div>
+    <div class="sec" id="s-sym" hidden><div class="lib" id="sym"></div></div>
+    <div class="sec" id="s-tbl" hidden>
+      <div class="row"><select id="tbop"><option value="+">جمع ( + )</option><option value="-">تفریق ( − )</option></select> سطر <input type="number" id="tbr" value="5" min="1" max="10"> ستون <input type="number" id="tbc" value="5" min="1" max="10"></div>
+      <div class="row">اعداد ردیف بالا از (اختیاری) <input type="number" id="tbs1"> اعداد ستون کنار از (اختیاری) <input type="number" id="tbs2"> <button id="addTbl">افزودن جدول</button></div>
+    </div>
+    <div class="sec" id="s-symm" hidden>
+      <div class="row"><select id="syf"></select> سمت آماده <select id="syside"><option value="L">چپ</option><option value="R">راست</option></select><label><input type="checkbox" id="syans"> نمایش جواب (کمرنگ)</label><button id="addSym">افزودن شکل</button></div>
+    </div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id),fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.','٫');
+const cv=$('cv'),ctx=cv.getContext('2d'),paper=$('paper'),layer=$('layer');
+let items=[],redo=[],tool='move',cur=null,drawing=false,sel=null,cnt0=0;
+/* ---------- ink ---------- */
+function fit(){const r=paper.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);render()}
+function drawItem(it){ctx.save();ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=it.size;ctx.strokeStyle=it.color;
+ if(it.type=='eraser'){ctx.globalCompositeOperation='destination-out';ctx.lineWidth=it.size*4}else{ctx.shadowColor=it.color;ctx.shadowBlur=10}
+ if(it.pts){const p=it.pts;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);if(p.length==1)ctx.lineTo(p[0].x+.01,p[0].y);
+  for(let i=1;i<p.length;i++){ctx.quadraticCurveTo(p[i-1].x,p[i-1].y,(p[i-1].x+p[i].x)/2,(p[i-1].y+p[i].y)/2)}ctx.stroke()}
+ else if(it.type=='line'){ctx.beginPath();ctx.moveTo(it.a.x,it.a.y);ctx.lineTo(it.b.x,it.b.y);ctx.stroke()}
+ else if(it.type=='rect')ctx.strokeRect(it.a.x,it.a.y,it.b.x-it.a.x,it.b.y-it.a.y);
+ else{ctx.beginPath();ctx.ellipse((it.a.x+it.b.x)/2,(it.a.y+it.b.y)/2,Math.abs(it.b.x-it.a.x)/2,Math.abs(it.b.y-it.a.y)/2,0,0,7);ctx.stroke()}
+ ctx.restore()}
+function render(){const r=paper.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);items.forEach(drawItem);if(cur)drawItem(cur);$('undo').disabled=!items.length;$('redo').disabled=!redo.length}
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{if(tool=='move')return;if(tool=='eraser')eraseObjs(e);cv.setPointerCapture(e.pointerId);drawing=true;const p=pos(e),b={type:tool,color:$('color').value,size:+$('size').value};
+ cur=(tool=='pen'||tool=='eraser')?{...b,pts:[p]}:{...b,a:p,b:p};render()});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;if(tool=='eraser')eraseObjs(e);const p=pos(e);cur.pts?cur.pts.push(p):cur.b=p;render()});
+const end=()=>{if(!drawing)return;drawing=false;if(cur.a)mkShape(cur);else{items.push(cur);redo=[]}cur=null;render()};
+function mkShape(it){const P=it.size/2+4,x=Math.min(it.a.x,it.b.x),y=Math.min(it.a.y,it.b.y),w=Math.abs(it.b.x-it.a.x),h=Math.abs(it.b.y-it.a.y);if(w<3&&h<3)return;
+ const st=`stroke="${it.color}" stroke-width="${it.size}" fill="none" stroke-linecap="round"`;let g;
+ if(it.type=='line')g=`<line x1="${it.a.x-x+P}" y1="${it.a.y-y+P}" x2="${it.b.x-x+P}" y2="${it.b.y-y+P}" ${st}/>`;
+ else if(it.type=='rect')g=`<rect x="${P}" y="${P}" width="${w}" height="${h}" ${st}/>`;
+ else g=`<ellipse cx="${P+w/2}" cy="${P+h/2}" rx="${w/2}" ry="${h/2}" ${st}/>`;
+ const o=document.createElement('div');o.className='obj';o.dataset.s=1;o.style.left=x-P+'px';o.style.top=y-P+'px';o.innerHTML=`<svg width="${w+2*P}" height="${h+2*P}">${g}</svg>`;layer.appendChild(o)}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function setTool(t){tool=t;paper.classList.toggle('move',t=='move');document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool==t));if(t!='move')select(null)}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{$('color').value=b.dataset.c;if(tool=='eraser')setTool('pen')});
+$('undo').onclick=()=>{if(items.length){redo.push(items.pop());render()}};
+$('redo').onclick=()=>{if(redo.length){items.push(redo.pop());render()}};
+$('bg').onchange=e=>paper.dataset.bg=e.target.value;
+$('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme!='light';r.dataset.theme=d?'light':'dark'};
+$('clear').onclick=function(){if(this.dataset.s){items=[];redo=[];layer.querySelectorAll('.obj').forEach(o=>o.remove());select(null);render();reset.call(this)}else{this.dataset.s=1;this.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>reset.call(this),3000)}};
+function reset(){this.textContent='🗑 پاک‌کردن همه';delete this.dataset.s}
+/* ---------- movable objects ---------- */
+function select(o){if(sel)sel.classList.remove('sel');sel=o;if(o)o.classList.add('sel');['big','small','copy','del'].forEach(i=>$(i).disabled=!o);$('ungroup').disabled=!(o&&o.classList.contains('grp'));place()}
+function add(html,cls=''){const o=document.createElement('div');o.className='obj '+cls;o.innerHTML=html;o.dataset.s=1;const k=cnt0++%8;o.style.left=30+k*28+'px';o.style.top=30+k*24+'px';layer.appendChild(o);setTool('move');select(o);return o}
+const scale=(o,f)=>{o.dataset.s=Math.min(5,Math.max(.3,o.dataset.s*f));o.style.transform=`scale(${o.dataset.s})`;place()};
+$('big').onclick=()=>sel&&scale(sel,1.2);$('small').onclick=()=>sel&&scale(sel,1/1.2);
+$('del').onclick=()=>{if(sel){sel.remove();select(null)}};
+$('copy').onclick=()=>{if(!sel)return;const o=sel.cloneNode(true);o.classList.remove('sel');o.style.left=sel.offsetLeft+30+'px';o.style.top=sel.offsetTop+30+'px';layer.appendChild(o);select(o)};
+addEventListener('keydown',e=>{if((e.key=='Delete'||e.key=='Backspace')&&sel&&!/INPUT/.test(e.target.tagName))$('del').click()});
+const rh=document.createElement('div');rh.className='rh';layer.appendChild(rh);
+const ph=document.createElement('div');ph.className='ph';ph.textContent='+';ph.setAttribute('aria-label','افزودن یکی دیگر');layer.appendChild(ph);
+ph.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(!sel)return;const o=sel.cloneNode(true);o.classList.remove('sel');o.style.left=sel.offsetLeft+26+'px';o.style.top=sel.offsetTop+26+'px';layer.appendChild(o);select(o)});
+function place(){if(!sel){rh.style.display=ph.style.display='none';return}const s=+sel.dataset.s;rh.style.display='block';ph.style.display='flex';ph.style.left=sel.offsetLeft+sel.offsetWidth*s+'px';ph.style.top=sel.offsetTop+'px';rh.style.left=sel.offsetLeft+sel.offsetWidth*s+'px';rh.style.top=sel.offsetTop+sel.offsetHeight*s+'px'}
+let rz=null;
+const rdist=e=>{const r=layer.getBoundingClientRect();return Math.max(1,Math.hypot(e.clientX-r.left-sel.offsetLeft,e.clientY-r.top-sel.offsetTop))};
+rh.addEventListener('pointerdown',e=>{if(!sel)return;e.stopPropagation();rh.setPointerCapture(e.pointerId);rz={s:+sel.dataset.s,d:rdist(e)}});
+rh.addEventListener('pointermove',e=>{if(!rz||!sel)return;sel.dataset.s=Math.min(6,Math.max(.2,rz.s*rdist(e)/rz.d));sel.style.transform=`scale(${sel.dataset.s})`;place()});
+rh.addEventListener('pointerup',()=>rz=null);rh.addEventListener('pointercancel',()=>rz=null);
+function eraseObjs(e){layer.querySelectorAll('.obj').forEach(o=>{const r=o.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){if(o===sel)select(null);o.remove()}})}
+let drag=null;
+layer.addEventListener('pointerdown',e=>{const o=e.target.closest('.obj');select(o);if(!o||o.dataset.lock=='1')return;layer.setPointerCapture(e.pointerId);drag={o,x:e.clientX,y:e.clientY,l:o.offsetLeft,t:o.offsetTop}});
+layer.addEventListener('pointermove',e=>{if(drag){drag.o.style.left=drag.l+e.clientX-drag.x+'px';drag.o.style.top=drag.t+e.clientY-drag.y+'px';place()}});
+layer.addEventListener('pointerup',()=>drag=null);layer.addEventListener('pointercancel',()=>drag=null);
+/* ---------- panels ---------- */
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const s=$('s-'+b.dataset.p),open=!$('pn').hidden&&!s.hidden;
+ document.querySelectorAll('.sec').forEach(x=>x.hidden=true);$('pn').hidden=open;if(!open)s.hidden=false;setTimeout(fit,0)});
+/* base-ten blocks */
+const types=[[1000,'هزارتایی'],[100,'صدتایی'],[10,'ده‌تایی'],[1,'یکی']],cnt={1:0,10:0,100:0,1000:0},col={1:'#f0a63a',10:'#3f9be0',100:'#4fb36a',1000:'#a96bd6'};
+$('brows').innerHTML=types.map(([t,n])=>`<div class="row"><b>${n}</b><button data-k="${t}" data-d="-1">−</button><span class="cn" id="n${t}">۰</span><button data-k="${t}" data-d="1">+</button></div>`).join('');
+$('brows').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;cnt[k]=Math.max(0,Math.min(99,cnt[k]+ +b.dataset.d));$('n'+k).textContent=fa(cnt[k]);$('tot').textContent=fa(types.reduce((s,[t])=>s+t*cnt[t],0))};
+function grid(w,h,x,y,c){let s=`<rect x="${x}" y="${y}" width="${w*10}" height="${h*10}" fill="${c}" stroke="#0005"/>`;for(let i=1;i<w;i++)s+=`<line x1="${x+i*10}" y1="${y}" x2="${x+i*10}" y2="${y+h*10}" stroke="#fff9"/>`;for(let j=1;j<h;j++)s+=`<line x1="${x}" y1="${y+j*10}" x2="${x+w*10}" y2="${y+j*10}" stroke="#fff9"/>`;return s}
+function blk(t){const c=col[t];if(t==1)return`<svg width="10" height="10">${grid(1,1,0,0,c)}</svg>`;if(t==10)return`<svg width="10" height="100">${grid(1,10,0,0,c)}</svg>`;if(t==100)return`<svg width="100" height="100">${grid(10,10,0,0,c)}</svg>`;
+ return`<svg width="116" height="116"><rect x="16" y="0" width="100" height="100" fill="${c}" stroke="#0005"/><path d="M0 16L16 0M100 16L116 0M0 116L16 100M100 116L116 100" stroke="#0005" fill="none"/>${grid(10,10,0,16,c)}</svg>`}
+$('addBlocks').onclick=()=>{let h='';types.forEach(([t])=>{for(let i=0;i<cnt[t];i++)h+=blk(t)});if(h)add(h,'grp')};
+/* shapes & fruits */
+const poly={'مثلث':'50,8 94,90 6,90','مربع':'10,10 90,10 90,90 10,90','مستطیل':'4,25 96,25 96,75 4,75','لوزی':'50,5 95,50 50,95 5,50','ذوزنقه':'25,20 75,20 96,80 4,80','پنج‌ضلعی':'50,6 94,38 77,92 23,92 6,38','شش‌ضلعی':'27,8 73,8 97,50 73,92 27,92 3,50','ستاره':'50,5 62,38 97,38 69,59 80,93 50,72 20,93 31,59 3,38 38,38'};
+const lib={'میوه و سبزی':'🍎 🍏 🍌 🍇 🍊 🍓 🍉 🍐 🍒 🍑 🍋 🥝 🍍 🥭 🍅 🥕 🌽 🥒 🍆 🥔 🧅 🫐 🥥 🍈'.split(' '),
+'اشیا و حیوان':'🐟 🐦 🐱 🐶 🐰 🐝 🦋 🐢 🌸 🌳 🚗 ⚽ 📚 ✏️ 🎈 🍪 🎁 🍬 🧁 🪙 ⭐ ❤️ 🌙 ☀️'.split(' '),
+'شکل رنگی':'🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ 🔺 🔻 🔶 🔷 🔸 🔹'.split(' ')};
+function showCat(c){$('cats').innerHTML=['شکل هندسی',...Object.keys(lib)].map(k=>`<button data-cat="${k}" class="${k==c?'on':''}">${k}</button>`).join('');
+ $('lib').innerHTML=c=='شکل هندسی'?`<button class="em1" data-g="c" title="دایره">⚪ دایره</button>`+Object.keys(poly).map(k=>`<button data-g="${k}">${k}</button>`).join(''):lib[c].map(x=>`<button class="em1" data-e="${x}">${x}</button>`).join('')}
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)showCat(b.dataset.cat)};
+$('lib').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e)return add(b.dataset.e,'em');
+ const f=`fill="${$('color').value}" stroke="#0004" stroke-width="2"`,g=b.dataset.g;
+ add(`<svg width="90" height="90" viewBox="0 0 100 100">${g=='c'?`<circle cx="50" cy="50" r="45" ${f}/>`:`<polygon points="${poly[g]}" ${f}/>`}</svg>`)};
+showCat('میوه و سبزی');
+/* number line */
+$('addAxis').onclick=()=>{const a=+$('ax1').value,b=+$('ax2').value,s=+$('ax3').value,t=$('axt').value,m=$('axmsg');
+ if(!(b>a)||!(s>0)){m.textContent='مقدار «تا» باید بزرگ‌تر از «از» و گام مثبت باشد';return}
+ const n=Math.floor((b-a)/s+1e-9);if(n>60){m.textContent='گام را بزرگ‌تر کنید';return}m.textContent='';
+ const vs=[...Array(n+1)].map((_,i)=>+(a+i*s).toFixed(6)),p=30,T='font-family="Vazirmatn,Tahoma" font-size="15" stroke="none"',A='<g stroke="currentColor" stroke-width="2" fill="currentColor">';let h;
+ if(t=='h'){const W=Math.max(260,Math.min(640,paper.clientWidth-30)),X=v=>p+(v-a)/(b-a)*(W-2*p);
+  h=`<svg width="${W}" height="72" dir="ltr">${A}<line x1="4" y1="30" x2="${W-4}" y2="30"/><path d="M${W-4} 30l-10-6v12zM4 30l10-6v12z"/>`+vs.map(v=>`<line x1="${X(v)}" y1="20" x2="${X(v)}" y2="40"/><text x="${X(v)}" y="60" text-anchor="middle" ${T}>${fa(v)}</text>`).join('')+'</g></svg>'}
+ else if(t=='v'){const H=Math.max(200,Math.min(480,paper.clientHeight-30)),Y=v=>H-p-(v-a)/(b-a)*(H-2*p);
+  h=`<svg width="80" height="${H}" dir="ltr">${A}<line x1="30" y1="4" x2="30" y2="${H-4}"/><path d="M30 4l-6 10h12zM30 ${H-4}l-6-10h12z"/>`+vs.map(v=>`<line x1="20" y1="${Y(v)}" x2="40" y2="${Y(v)}"/><text x="48" y="${Y(v)+5}" ${T}>${fa(v)}</text>`).join('')+'</g></svg>'}
+ else{const S=Math.max(240,Math.min(420,paper.clientWidth-30,paper.clientHeight-30)),X=v=>p+(v-a)/(b-a)*(S-2*p),Y=v=>S-p-(v-a)/(b-a)*(S-2*p),z=Math.min(Math.max(0,a),b),ox=X(z),oy=Y(z);
+  h=`<svg width="${S}" height="${S}" dir="ltr">${A}`+vs.map(v=>`<line x1="${X(v)}" y1="${p-10}" x2="${X(v)}" y2="${S-p+10}" stroke-opacity=".18" stroke-width="1"/><line x1="${p-10}" y1="${Y(v)}" x2="${S-p+10}" y2="${Y(v)}" stroke-opacity=".18" stroke-width="1"/>`).join('')
+  +`<line x1="${p-14}" y1="${oy}" x2="${S-p+14}" y2="${oy}"/><line x1="${ox}" y1="${S-p+14}" x2="${ox}" y2="${p-14}"/><path d="M${S-p+14} ${oy}l-10-6v12zM${ox} ${p-14}l-6 10h12z"/>`
+  +vs.filter(v=>v!=z).map(v=>`<text x="${X(v)}" y="${oy+18}" text-anchor="middle" ${T}>${fa(v)}</text><text x="${ox-7}" y="${Y(v)+5}" text-anchor="end" ${T}>${fa(v)}</text>`).join('')
+  +`<text x="${ox-7}" y="${oy+18}" text-anchor="end" ${T}>${fa(z)}</text><text x="${S-8}" y="${oy-8}" ${T}>x</text><text x="${ox+8}" y="${p-8}" ${T}>y</text></g></svg>`}
+ add(h)};
+/* long division */
+const ch=s=>[...fa(s)].map(c=>`<span class="c">${c===' '?'&nbsp;':c}</span>`).join('');
+const rowS=(v,e)=>`<div>${ch(String(v).padStart(e+1,' '))}</div>`;
+$('addDiv').onclick=()=>{const a=Math.floor(+$('d1').value),b=Math.floor(+$('d2').value);if(!(a>=0&&b>0))return;
+ let st='',q='',rem=0,go=false;const ds=String(a).split('').map(Number);
+ if($('d3').checked)ds.forEach((d,i)=>{rem=rem*10+d;const x=Math.floor(rem/b),last=i==ds.length-1;
+  if(x>0||go||last){go=true;q+=x;rem-=x*b;st+=rowS(x*b,i);st+=last?rowS(rem,i):rowS(rem*10+ds[i+1],i+1)}});
+ const qs=q?String(Number(q)):'';
+ add(`<div class="ld"><div class="dv">${ch(a)}</div><div class="dr">${ch(b)}</div><div class="st">${st}</div><div class="qt">${qs?ch(qs):''}${rem>0&&qs?`<div class="rm">باقی‌مانده: ${fa(rem)}</div>`:''}</div></div>`)};
+/* money */
+const money=[[100000,'اسکناس ۱۰۰ هزار ریالی'],[50000,'اسکناس ۵۰ هزار ریالی'],[20000,'اسکناس ۲۰ هزار ریالی'],[10000,'اسکناس ۱۰ هزار ریالی'],[5000,'اسکناس ۵۰۰۰ ریالی'],[2000,'اسکناس ۲۰۰۰ ریالی'],[1000,'اسکناس ۱۰۰۰ ریالی'],[500,'سکه ۵۰۰ ریالی'],[250,'سکه ۲۵۰ ریالی'],[100,'سکه ۱۰۰ ریالی'],[50,'سکه ۵۰ ریالی']],mc={};
+const fmt=v=>fa(String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'٬')),mcol={1000:'#ecd9b0',2000:'#bcd8ee',5000:'#d9e6b8',10000:'#f2c9c2',20000:'#c9d7f2',50000:'#e8d0b8',100000:'#d8c6ee'};
+$('mrows').innerHTML=money.map(([v,n])=>{mc[v]=0;return`<div class="row"><b style="min-width:160px">${n}</b><button data-m="${v}" data-d="-1">−</button><span class="cn" id="m${v}">۰</span><button data-m="${v}" data-d="1">+</button></div>`}).join('');
+$('mrows').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;mc[k]=Math.max(0,Math.min(99,mc[k]+ +b.dataset.d));$('m'+k).textContent=fa(mc[k]);{const T=money.reduce((t,[v])=>t+v*mc[v],0);$('mtot').textContent=fmt(T);$('mtom').textContent=fmt(T/10)}};
+let mid=0;
+function mon(v){const F='font-family="Vazirmatn,Tahoma" fill="#2b2340" text-anchor="middle"',i=++mid;
+ if(v<1000){const r={50:24,100:27,250:30,500:33}[v],c={50:'#f2d06b',100:'#d5dae3',250:'#f0b030',500:'#e6a640'}[v],d={50:'#a67c1a',100:'#7b8494',250:'#a8700c',500:'#9a5f12'}[v];
+  return`<svg width="${r*2}" height="${r*2}"><defs><radialGradient id="co${i}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs><circle cx="${r}" cy="${r}" r="${r-1}" fill="url(#co${i})" stroke="${d}" stroke-width="2"/><circle cx="${r}" cy="${r}" r="${r-6}" fill="none" stroke="${d}" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".8"/><text x="${r}" y="${r+3}" font-size="17" font-weight="800" ${F}>${fa(v)}</text><text x="${r}" y="${r+17}" font-size="9.5" ${F}>ریال</text></svg>`}
+ const N={1000:['#f4e2b0','#c9a24e'],2000:['#c7e0f4','#6fa8d6'],5000:['#d6eab0','#86b64d'],10000:['#f8cfc7','#d9806f'],20000:['#cfd9f8','#7a8fd8'],50000:['#f7d9b4','#d58f48'],100000:['#e2d0f7','#a070d8']}[v];
+ const wave='M8 70 q8 -8 16 0'+' t16 0'.repeat(9),star=Array.from({length:16},(_,k)=>{const q=k*Math.PI/8,r=k%2?7:16;return(128+r*Math.sin(q)).toFixed(1)+','+(40-r*Math.cos(q)).toFixed(1)}).join(' ');
+ return`<svg width="176" height="84" viewBox="0 0 176 84"><defs><linearGradient id="nt${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${N[0]}"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="${N[1]}"/></linearGradient></defs><rect x="1" y="1" width="174" height="82" rx="7" fill="url(#nt${i})" stroke="${N[1]}" stroke-width="2"/><rect x="6" y="6" width="164" height="72" rx="4" fill="none" stroke="${N[1]}" stroke-width="1.2" stroke-dasharray="4 2"/><path d="${wave}" fill="none" stroke="${N[1]}" stroke-width="1.4" opacity=".55"/><circle cx="128" cy="40" r="23" fill="${N[1]}" opacity=".28"/><circle cx="128" cy="40" r="23" fill="none" stroke="${N[1]}" stroke-width="2"/><polygon points="${star}" fill="${N[1]}" opacity=".7"/><text x="52" y="48" font-size="${v>=100000?24:v>=10000?28:32}" font-weight="800" ${F}>${fmt(v)}</text><text x="52" y="64" font-size="12" ${F}>ریال</text><text x="88" y="17" font-size="8" ${F} opacity=".8">بانک مرکزی ج.ا.ایران</text><text x="19" y="19" font-size="9" ${F}>${fa(v)}</text><text x="157" y="77" font-size="9" ${F}>${fa(v)}</text></svg>`}
+$('addMoney').onclick=()=>{let h='';money.forEach(([v])=>{for(let i=0;i<mc[v];i++)h+=mon(v)});if(h)add(h,'grp').style.maxWidth='520px'};
+/* place value + ungroup */
+$('addPV').onclick=()=>{const raw=$('pvn').value,v=raw===''?null:Math.min(9999999,Math.max(0,Math.floor(+raw)));
+ const nm=['یکان','دهگان','صدگان','یکان هزار','دهگان هزار','صدگان هزار','یکان میلیون'],d=nm.map((_,i)=>v!==null&&(i==0||v>=10**i)?fa(Math.floor(v/10**i)%10):'');
+ add(`<table class="pv" dir="rtl"><tr><th class="p" colspan="3">یکان</th><th class="p" colspan="3">هزار</th><th class="p">میلیون</th></tr><tr>${nm.map(x=>`<th>${x}</th>`).join('')}</tr><tr>${d.map(x=>`<td>${x}</td>`).join('')}</tr></table>`)};
+$('ungroup').onclick=()=>{if(!sel||!sel.classList.contains('grp'))return;const g=sel,s=+g.dataset.s,k=[...g.children].map(c=>[c,c.offsetLeft,c.offsetTop]);
+ k.forEach(([c,l,t])=>{const o=document.createElement('div');o.className='obj';o.dataset.s=s;o.style.transform=`scale(${s})`;o.style.left=g.offsetLeft+l*s+'px';o.style.top=g.offsetTop+t*s+'px';o.appendChild(c);layer.appendChild(o)});g.remove();select(null)};
+/* symbols */
+$('sym').innerHTML=[...'+−×÷=<>:.','0','1','2','3','4','5','6','7','8','9'].map(x=>`<button class="em1" data-t="${x}">${/\d/.test(x)?fa(x):x}</button>`).join('');
+$('sym').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const o=add(b.textContent,'tx');o.style.color=$('color').value};
+
+/* ---------- toast ---------- */
+function toast(m,ms=4500){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,ms)}
+/* ---------- file upload (image / pdf) ---------- */
+function addImg(src){const i=new Image();i.onload=()=>{const m=420;let w=i.naturalWidth,h=i.naturalHeight;if(w>m){h=Math.round(h*m/w);w=m}add(`<img src="${src}" width="${w}" height="${h}" draggable="false" style="display:block;max-width:none;pointer-events:none">`)};i.onerror=()=>toast('این تصویر باز نشد');i.src=src}
+function loadPdfJs(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok()};s.onerror=no;document.head.appendChild(s)})}
+async function addPdf(file){try{toast('در حال باز کردن PDF …',8000);await loadPdfJs();const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,n=Math.min(pdf.numPages,10);
+ for(let k=1;k<=n;k++){const pg=await pdf.getPage(k),vp=pg.getViewport({scale:1.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;addImg(c.toDataURL('image/jpeg',.85))}
+ toast(pdf.numPages>10?'۱۰ صفحهٔ اول PDF اضافه شد':'PDF اضافه شد')}catch(e){toast('PDF باز نشد؛ اینترنت را بررسی کنید')}}
+$('upload').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>{[...e.target.files].forEach(f=>{if(f.type.startsWith('image/')){const r=new FileReader();r.onload=()=>addImg(r.result);r.readAsDataURL(f)}else if(f.type=='application/pdf'||/\.pdf$/i.test(f.name))addPdf(f);else toast('فقط تصویر و PDF پشتیبانی می‌شود')});e.target.value=''};
+/* ---------- screen recording ---------- */
+let rec=null,recChunks=[],recStream=null,recAc=null,recT=null,recStart=0;
+const mm=n=>fa(String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'));
+function recUI(on){const b=$('recBtn');b.classList.toggle('rec',on);if(!on){b.textContent='⏺ ضبط تصویر';clearInterval(recT);return}recStart=Date.now();const tick=()=>b.textContent='⏹ پایان ضبط '+mm(Math.floor((Date.now()-recStart)/1000));tick();recT=setInterval(tick,500)}
+async function startRec(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||typeof MediaRecorder=='undefined'){toast('مرورگر گوشی ضبط صفحه را پشتیبانی نمی‌کند. در گوشی از «ضبط صفحه» خود گوشی استفاده کنید، یا این صفحه را با کامپیوتر باز کنید.',8000);return}
+ try{const scr=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});let mic=null;try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){}
+  recAc=new (window.AudioContext||window.webkitAudioContext)();const dst=recAc.createMediaStreamDestination();
+  [scr,mic].forEach(x=>{if(x&&x.getAudioTracks().length)recAc.createMediaStreamSource(new MediaStream(x.getAudioTracks())).connect(dst)});
+  recStream=new MediaStream([...scr.getVideoTracks(),...dst.stream.getAudioTracks()]);recStream._src=[scr,mic];
+  const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  rec=new MediaRecorder(recStream,mt?{mimeType:mt}:{});recChunks=[];rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+  rec.onstop=()=>{const type=rec.mimeType||'video/webm',blob=new Blob(recChunks,{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chaharomiha-record.'+(type.includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   recStream._src.forEach(x=>x&&x.getTracks().forEach(t=>t.stop()));recAc&&recAc.close();rec=null;recUI(false);toast('ضبط تمام شد و فایل ذخیره شد')};
+  scr.getVideoTracks()[0].onended=()=>{if(rec&&rec.state!='inactive')rec.stop()};
+  rec.start(1000);recUI(true);toast(mic?'ضبط شروع شد (با صدای میکروفون)':'ضبط شروع شد (بدون میکروفون)')
+ }catch(e){recUI(false);toast('ضبط شروع نشد')}}
+$('recBtn').onclick=()=>{if(rec&&rec.state!='inactive')rec.stop();else startRec()};
+addEventListener('resize',fit);fit();
+</script>
+<style>
+#mx{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:center;justify-content:center;padding:10px}
+#mxb{background:var(--bar);border-radius:18px;padding:12px;width:100%;max-width:420px;max-height:100%;overflow:auto;text-align:center;direction:rtl}
+#mxb .r{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0;align-items:center}
+#mxb svg{max-width:100%;height:auto}#mxb input[type=number]{width:60px}
+#cam{position:fixed;left:10px;bottom:70px;width:130px;border-radius:14px;border:3px solid #8a6fe0;z-index:15;display:none;transform:scaleX(-1);touch-action:none}
+</style>
+<div id="mx"><div id="mxb"><div class="r"><button data-x="s">🔵 شکل کسری</button><button data-x="g">🍕 بازی کسرها</button><button data-x="a">📐 محیط و مساحت</button><button data-x="c">✖ بستن</button></div><div id="mxc"></div></div></div>
+<video id="cam" muted playsinline autoplay></video>
+<script>
+(()=>{
+const q=i=>document.getElementById(i),F=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.','٫'),R=n=>Math.floor(Math.random()*n);
+const bar=q('recBtn').parentNode,mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.insertBefore(b,q('upload'));return b};
+const frac=(k,n,d,tap)=>{let s='';for(let i=0;i<d;i++){const c=`fill="${(tap?tap.has(i):i<n)?'#f29b4b':'#fff'}" stroke="#4a3b80" stroke-width="2" data-i="${i}"`;
+ if(k){s+=`<rect x="${5+i*200/d}" y="50" width="${200/d}" height="60" ${c}/>`}else{const p=j=>{const a=j/d*2*Math.PI-Math.PI/2;return (105+75*Math.cos(a))+' '+(80+75*Math.sin(a))};s+=`<path d="M105 80L${p(i)}A75 75 0 0 1 ${p(i+1)}Z" ${c}/>`}}
+ return `<svg width="210" height="160" viewBox="0 0 210 160">${s}</svg>`};
+const fr=(n,d)=>`<b style="display:inline-block;text-align:center;font-size:24px;vertical-align:middle"><div style="border-bottom:3px solid">${F(n)}</div><div>${F(d)}</div></b>`;
+const C=()=>q('mxc'),close=()=>q('mx').style.display='none';
+function shapes(){C().innerHTML=`<div class="r"><select id="sk"><option value="0">دایره</option><option value="1">نوار</option></select>صورت <input id="sn" type="number" value="1" min="0">مخرج <input id="sd" type="number" value="4" min="1"></div><div id="sv"></div><div class="r"><button id="sadd">افزودن به تخته</button></div>`;
+ let h;const up=()=>{const d=Math.min(24,Math.max(1,+q('sd').value||1)),n=Math.min(d,Math.max(0,+q('sn').value||0));h=frac(+q('sk').value,n,d)+`<div style="text-align:center;direction:rtl">${fr(n,d)}</div>`;q('sv').innerHTML=h};
+ C().oninput=up;up();q('sadd').onclick=()=>{add(h);close()}}
+let no,score;
+function game(){no=0;score=0;C().oninput=null;next()}
+function next(){if(no==10){C().innerHTML=`<h3>🎉 امتیاز شما ${F(score)} از ۱۰</h3><button id="ag">دوباره</button>`;q('ag').onclick=game;return}
+ no++;const d=2+R(7),n=1+R(d-1),k=R(2),head=`<div>سؤال ${F(no)} از ۱۰ | امتیاز ${F(score)}</div>`;let done=false;
+ const end=ok=>{if(done)return;done=true;if(ok)score++;q('fb').innerHTML=ok?'آفرین! ⭐':'پاسخ درست: '+fr(n,d);setTimeout(()=>{if(q('fb'))next()},1600)};
+ if(no%2){const o=new Set([n+'/'+d]);for(const c of [(d-n)+'/'+d,n+'/'+(d+1),(n+1)+'/'+d,d+'/'+n,n+'/'+(d+2)])if(o.size<4)o.add(c);
+  C().innerHTML=head+`<p>کدام کسر رنگ شده است؟</p>${frac(k,n,d)}<div class="r">${[...o].sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${fr(...v.split('/'))}</button>`).join('')}</div><div id="fb"></div>`;
+  C().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>end(b.dataset.v==n+'/'+d))}
+ else{const t=new Set();C().innerHTML=head+`<p>این کسر را رنگ کن: ${fr(n,d)}</p><div id="tp"></div><button id="ok">بررسی</button><div id="fb"></div>`;
+  const up=()=>q('tp').innerHTML=frac(k,0,d,t);up();q('tp').onclick=e=>{const i=e.target.dataset.i;if(i===undefined||done)return;t.has(+i)?t.delete(+i):t.add(+i);up()};q('ok').onclick=()=>end(t.size==n)}}
+function area(){C().innerHTML=`<div class="r"><select id="ak"><option value="q">مربع</option><option value="r">مستطیل</option><option value="t">مثلث قائم‌الزاویه</option><option value="p">متوازی‌الاضلاع</option></select></div><div class="r">قاعده <input id="aa" type="number" value="6">ارتفاع <input id="ab" type="number" value="4"><span id="cw">ضلع کناری <input id="ac" type="number" value="5"></span></div><label><input id="an" type="checkbox"> نمایش پاسخ</label><div id="av"></div><div class="r"><button id="aadd">افزودن به تخته</button></div>`;
+ let h;const up=()=>{const k=q('ak').value,a=Math.max(1,+q('aa').value||1),b=k=='q'?a:Math.max(1,+q('ab').value||1),c=Math.max(b,+q('ac').value||b);q('cw').style.display=k=='p'?'':'none';q('ab').disabled=k=='q';
+  const sk=k=='p'?Math.sqrt(c*c-b*b):0,s=Math.min(170/(a+sk),110/b),w=a*s,H=b*s,x=sk*s,X=35,Y=20;
+  const pts=k=='t'?[[0,0],[w,H],[0,H]]:[[x,0],[x+w,0],[w,H],[0,H]];
+  const P=k=='t'?a+b+Math.hypot(a,b):k=='p'?2*(a+c):2*(a+b),S=k=='t'?a*b/2:a*b,r=v=>F(Math.round(v*10)/10);
+  const tx=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="16" fill="currentColor">${t}</text>`;
+  h=`<svg width="240" height="165" viewBox="0 0 240 165"><polygon points="${pts.map(p=>(p[0]+X)+','+(p[1]+Y)).join(' ')}" fill="#b9a5e6aa" stroke="#4a3b80" stroke-width="3"/>${tx(X+w/2,Y+H+20,F(a))}`+
+   (k=='p'?`<path d="M${X+x} ${Y}v${H}" stroke="#e5484d" stroke-dasharray="5"/>${tx(X+x+12,Y+H/2,F(b))}${tx(X+x/2-12,Y+H/2,F(c))}`:tx(X-15,Y+H/2,F(b)))+`</svg>`+
+   (q('an').checked?`<div style="direction:rtl;text-align:center;font-size:18px">محیط ${Number.isInteger(P)?'=':'≈'} ${r(P)}<br>مساحت = ${r(S)}</div>`:'');q('av').innerHTML=h};
+ C().oninput=up;C().onchange=up;up();q('aadd').onclick=()=>{add(h);close()}}
+const go={s:shapes,g:game,a:area};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{C().oninput=C().onchange=null;b.dataset.x=='c'?(close(),C().innerHTML=''):go[b.dataset.x]()});
+mk('🍕 کسر و مساحت',()=>{q('mx').style.display='flex';shapes()});
+let cr,st;const v=q('cam');
+const cb=mk('🎥 ضبط دوربین',async()=>{if(cr){if(cr.state!='inactive')cr.stop();return}if(st)return;
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});v.srcObject=st;v.style.display='block';
+  const t=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),ch=[];cr=new MediaRecorder(st,t?{mimeType:t}:{});
+  cr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  cr.onstop=()=>{const ty=cr.mimeType||'video/webm',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:ty}));a.download='camera-'+Date.now()+(ty.includes('mp4')?'.mp4':'.webm');document.body.appendChild(a);a.click();a.remove();stop();toast('فیلم دوربین ذخیره شد')};
+  cr.start(1000);cb.textContent='⏹ پایان دوربین'}catch(e){stop();toast('دوربین باز نشد. لینک را در کروم باز کنید و اجازهٔ دوربین و میکروفون بدهید.',7000)}});
+function stop(){st&&st.getTracks().forEach(t=>t.stop());st=cr=null;v.style.display='none';cb.textContent='🎥 ضبط دوربین'}
+v.onpointermove=e=>{if(e.buttons){v.style.left=e.clientX-65+'px';v.style.top=e.clientY-50+'px';v.style.bottom='auto'}};v.onpointerdown=e=>v.setPointerCapture(e.pointerId);
+})();
+</script>
+<style>#ck{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:center;justify-content:center;padding:10px}
+#ckb{background:var(--bar);border-radius:18px;padding:10px;width:100%;max-width:400px;max-height:100%;overflow:auto;text-align:center;direction:rtl}
+#ckb .r{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:7px 0;align-items:center}#ckb input{width:55px;text-align:center}
+#cf{touch-action:none;width:240px;max-width:100%}</style>
+<div id="ck"><div id="ckb">
+<div class="r"><select id="cs"><option value="0">ساعت ساده</option><option value="1">ساعت رنگی</option><option value="2">ساعت گلی</option><option value="3">ساعت شب</option></select><select id="cd"><option value="fa">عدد فارسی</option><option value="en">عدد انگلیسی</option></select><button id="cx">✖</button></div>
+<label><input id="cshow" type="checkbox" checked style="width:auto"> نمایش ساعت به عدد</label><div id="cq"></div><div id="ckface"></div><small>عقربه‌ها را با انگشت بچرخانید (قرمز: ساعت‌شمار)</small>
+<div class="r">دقیقه <input id="cm" inputmode="numeric"> : ساعت <input id="ch" inputmode="numeric"><button id="cok">بررسی</button></div><div id="cfb"></div>
+<div class="r"><button id="ct">🎯 تمرین</button><button id="ca">افزودن ساعت</button><button id="cg">افزودن دیجیتال</button></div>
+<div class="r">عدد <input id="nv" inputmode="numeric" style="width:100px"><button id="nt">نوشتن روی تخته</button><button id="ng">دیجیتالی</button></div></div></div>
+<script>
+(()=>{
+const q=i=>document.getElementById(i),F=s=>String(s).replace(/\d/g,d=>q('cd').value=='fa'?'۰۱۲۳۴۵۶۷۸۹'[d]:d),E=s=>s.replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)&15).trim();
+let T=180,goal=null,drag=null;
+const P=(a,r)=>[120+r*Math.sin(a*Math.PI/180),120-r*Math.cos(a*Math.PI/180)];
+const hm=()=>[Math.floor(T/60)||12,T%60],tm=(h,m)=>F(h)+':'+F(String(m).padStart(2,'0'));
+function face(){const s=+q('cs').value,[bg,bg2,ink,rim,rim2]=[['#ffffff','#f1ecff','#33245f','#7b5fd0','#4a3b80'],['#fffdf2','#ffeeb8','#33245f','#ffb347','#f2762e'],['#fff9fb','#ffe1ec','#7a1f46','#f48fb1','#d6457a'],['#35457f','#141d42','#ffffff','#9fb0ff','#5566c0']][s];
+ let o=`<defs><radialGradient id="g${s}"><stop offset=".55" stop-color="${bg}"/><stop offset="1" stop-color="${bg2}"/></radialGradient></defs>`;
+ if(s==2)for(let i=0;i<16;i++){const[x,y]=P(i*22.5,118);o+=`<circle cx="${x}" cy="${y}" r="22" fill="${i%2?'#f8b6cc':'#f48fb1'}"/>`}
+ o+=`<circle cx="120" cy="120" r="126" fill="url(#g${s})" stroke="${rim}" stroke-width="11"/><circle cx="120" cy="120" r="119" fill="none" stroke="${rim2}" stroke-width="3"/>`;
+ for(let i=0;i<60;i++){const a=P(i*6,i%5?111:107),b=P(i*6,116);o+=`<path d="M${a}L${b}" stroke="${ink}" stroke-width="${i%5?1:3}" opacity="${i%5?.45:1}"/>`}
+ for(let i=1;i<=12;i++){const[x,y]=P(i*30,90),c=s==1?`hsl(${i*30},75%,45%)`:rim2;
+  o+=`<circle cx="${x}" cy="${y}" r="15" fill="${s==1?c:s==3?'#24336b':'#fff'}" stroke="${s==1?'#fff':rim}" stroke-width="2"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" direction="ltr" font-family="Tahoma,sans-serif" font-size="18" font-weight="bold" fill="${s==1||s==3?'#fff':ink}">${F(i)}</text>`}
+ const hand=(ang,len,w,c,k)=>`<g class="hnd" data-k="${k}" data-a="${ang}" style="cursor:grab;pointer-events:all;touch-action:none" transform="rotate(${ang} 120 120)"><path d="M120 ${120-len}V106" stroke="transparent" stroke-width="34"/><path d="M${120-w} 132L${120-w/2} ${120-len+10}L120 ${120-len}L${120+w/2} ${120-len+10}L${120+w} 132Z" fill="${c}" stroke="#fff" stroke-width="1.5"/></g>`;
+ 
+ o+=hand(T%60*6,74,5,s==3?'#4fd8ff':'#2f6fd0','m')+hand(T/2,52,8,'#e5484d','h')+`<circle cx="120" cy="120" r="10" fill="#ffc933" stroke="${ink}" stroke-width="3"/>`;
+ return `<svg viewBox="-22 -22 284 284" width="250" height="250" style="position:static;display:block;margin:auto;max-width:100%">${o}</svg><div class="ct" data-f="${q('cd').value}" style="direction:ltr;width:max-content;margin:6px auto 0;background:#111;color:#4dff88;font:bold 46px Tahoma,sans-serif;padding:2px 22px;border-radius:14px">${tm(...hm())}</div>`}
+function dig(str,fa){if(fa)return `<div style="display:inline-block;direction:ltr;background:#111;color:#4dff88;font:bold 42px monospace;padding:6px 16px;border-radius:10px">${str}</div>`;
+ const seg=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'],p={a:'M4 3H20',b:'M21 4V20',c:'M21 24V40',d:'M4 41H20',e:'M3 24V40',f:'M3 4V20',g:'M4 22H20'};let x=8,o='';
+ for(const c of str){if(c==':'){o+=`<circle cx="${x+3}" cy="21" r="3" fill="#4dff88"/><circle cx="${x+3}" cy="37" r="3" fill="#4dff88"/>`;x+=14}else{o+=`<path transform="translate(${x} 7)" d="${[...seg[c]].map(k=>p[k]).join('')}" stroke="#4dff88" stroke-width="5" stroke-linecap="round" fill="none"/>`;x+=34}}
+ return `<svg width="${x}" height="58" style="background:#111;border-radius:10px;direction:ltr">${o}</svg>`}
+const digital=s=>q('cd').value=='fa'?dig(F(s),1):dig(s,0);
+function draw(){q('ckface').innerHTML=`<div id="cf" class="${goal===null?'':'notime'}" style="margin:auto">${face()}</div>`;const f=q('cf');
+ f.onpointerdown=e=>{const r=f.firstChild.getBoundingClientRect(),d=Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)/r.width;drag=e.target.closest('.hnd')?.dataset.k||(d<.2?'h':'m');f.setPointerCapture(e.pointerId);move(e)};
+ f.onpointermove=e=>drag&&move(e);f.onpointerup=f.onpointercancel=()=>drag=null}
+function move(e){const f=q('cf'),r=f.firstChild.getBoundingClientRect(),a=(Math.atan2(e.clientX-r.x-r.width/2,r.y+r.height/2-e.clientY)*180/Math.PI+360)%360;
+ if(drag=='m'){let m=Math.round(a/6)%60,d=m-T%60;if(d>30)d-=60;if(d<-30)d+=60;T=(T+d+720)%720}else T=(Math.floor((a*2-T%60+720)%720/60+.5)%12)*60+T%60;
+ f.innerHTML=face()}
+q('cok').onclick=()=>{const[h,m]=hm();if(goal!==null){q('cfb').textContent=T==goal?'آفرین! عقربه‌ها درست است ⭐':'دوباره عقربه‌ها را تنظیم کن';return}
+ const ok=+E(q('ch').value)==h&&E(q('cm').value)!==''&&+E(q('cm').value)==m;q('cfb').textContent=ok?'آفرین! درست نوشتی ⭐':'دوباره به عقربه‌ها نگاه کن'};
+q('ct').onclick=()=>{goal=Math.floor(Math.random()*144)*5;if(goal==T)goal=(T+65)%720;showGoal();q('cfb').textContent=''};
+function showGoal(){q('cf')?.classList.toggle('notime',goal!==null);q('cq').innerHTML=goal===null?'':`<p>عقربه‌ها را روی این ساعت ببر:</p>${digital(tm2(goal))}`}
+const tm2=g=>(Math.floor(g/60)||12)+':'+String(g%60).padStart(2,'0');
+q('cs').onchange=draw;q('cd').onchange=()=>{draw();showGoal()};
+const close=()=>q('ck').style.display='none';q('cx').onclick=close;
+q('ca').onclick=()=>{add(face());close()};q('cg').onclick=()=>{add(digital(tm2(T)));close()};
+const num=()=>E(q('nv').value).replace(/\D/g,'').slice(0,8);
+q('nt').onclick=()=>{const n=num();if(n){add(`<div style="font-size:48px;font-weight:bold;direction:ltr">${F(n)}</div>`);close()}};
+q('ng').onclick=()=>{const n=num();if(n){add(digital(n));close()}};
+let bd=null;
+document.head.insertAdjacentHTML('beforeend','<style>.notime .ct{display:none}</style>');
+const vis=()=>document.body.classList.toggle('notime',!q('cshow').checked);q('cshow').onchange=vis;
+const show=svg=>{const t=svg.nextElementSibling;if(!t)return;const a=k=>+svg.querySelector(`.hnd[data-k=${k}]`).dataset.a,m=Math.round(a('m')/6)%60,h=((Math.round((a('h')-m/2)/30)%12)+12)%12||12,x=h+':'+String(m).padStart(2,'0');t.textContent=t.dataset.f=='fa'?x.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]):x};
+const turn=(g,a)=>{g.dataset.a=a;g.setAttribute('transform',`rotate(${a} 120 120)`)};
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.obj .hnd');if(!g)return;e.stopPropagation();e.preventDefault();bd=g},true);
+document.addEventListener('pointermove',e=>{if(!bd)return;e.stopPropagation();const svg=bd.ownerSVGElement,r=svg.getBoundingClientRect(),a=(Math.atan2(e.clientX-r.x-r.width/2,r.y+r.height/2-e.clientY)*180/Math.PI+360)%360;
+ if(bd.dataset.k=='h')turn(bd,a);else{const h=svg.querySelector('.hnd[data-k=h]'),old=+bd.dataset.a;let d=a-old;if(d>180)d-=360;if(d<-180)d+=360;turn(bd,a);turn(h,(+h.dataset.a+d/12+360)%360)}show(svg)},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>bd=null,true));
+const b=document.createElement('button');b.textContent='🕒 ساعت';b.onclick=()=>{goal=null;showGoal();q('cfb').textContent=q('ch').value=q('cm').value='';q('ck').style.display='flex';draw()};
+q('recBtn').parentNode.insertBefore(b,q('upload'));
+})();
+</script>
+<div id="dz" style="position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:center;justify-content:center;padding:10px"><div style="background:var(--bar);border-radius:18px;padding:12px;width:100%;max-width:400px;max-height:100%;overflow:auto;text-align:center;direction:rtl">
+<p>عدد اعشاری (مثل ۲/۳۵ یا ۰/۷) <button id="dx">✖</button></p>
+<input id="di" value="۰/۷" style="width:110px;text-align:center;direction:ltr"> <select id="dl"><option value="fa">فارسی</option><option value="en">انگلیسی</option></select>
+<div id="dv" style="margin:10px 0"></div><button id="da">افزودن به تخته</button> <button id="dg">🎯 تمرین</button></div></div>
+<script>
+(()=>{
+const q=i=>document.getElementById(i),E=s=>s.replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)&15).replace(/[\/٫,]/,'.').trim();
+const F=s=>q('dl').value=='fa'?s.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.','/'):s;
+const big=s=>`<b style="font-size:34px;direction:ltr;unicode-bidi:isolate;display:inline-block">${F(s)}</b>`;
+function grids(s){const[i,f='']=s.split('.'),n=f.length==2?100:10,whole=Math.min(+i,5);
+ const one=k=>{let o='';for(let j=0;j<n;j++)o+=`<rect x="${n==10?j*10+1:Math.floor(j/10)*10+1}" y="${n==10?1:j%10*10+1}" width="10" height="${n==10?100:10}" fill="${j<k?'#f29b4b':'#fff'}" stroke="#4a3b80"/>`;return `<svg width="90" height="90" viewBox="0 0 102 102" style="margin:3px">${o}</svg>`};
+ return `<div style="direction:ltr;text-align:center;max-width:290px">${one(n).repeat(whole)}${+f||!whole?one(+f||0):''}</div>`}
+function table(s){const[i,f='']=s.split('.'),h=['یکان','ممیز','دهم','صدم'],v=[F(i),q('dl').value=='fa'?'/':'.',F(f[0]||'0'),F(f[1]||'0')];if(i.length>1)h[0]='صحیح';
+ return `<table style="margin:auto;direction:ltr;border-collapse:collapse;text-align:center"><tr>${h.map(x=>`<td style="border:1px solid;padding:3px 9px">${x}</td>`).join('')}</tr><tr>${v.map(x=>`<td style="border:1px solid;font-size:22px">${x}</td>`).join('')}</tr></table>`}
+let html='';
+function up(){const s=E(q('di').value);if(!/^\d{1,4}(\.\d{1,2})?$/.test(s)){html='';q('dv').textContent='یک عدد با حداکثر دو رقم اعشار بنویسید';return}
+ html=`<div style="text-align:center">${big(s)}${+s<=6?grids(s):''}${table(s)}</div>`;q('dv').innerHTML=html}
+q('di').oninput=q('dl').onchange=up;
+q('dg').onclick=()=>{const two=Math.random()<.5,k=1+Math.floor(Math.random()*(two?99:9)),s=(k/(two?100:10)).toFixed(two?2:1);html='';
+ const opts=[...new Set([s,(+s+(two?.01:.1)).toFixed(two?2:1),(+s*10).toFixed(1),(+s+1).toFixed(two?2:1)])].sort(()=>Math.random()-.5);
+ q('dv').innerHTML=`<p>کدام عدد رنگ شده است؟</p>${grids(s)}${opts.map(o=>`<button data-o="${o}">${big(o)}</button>`).join(' ')}<p id="df"></p>`;
+ q('dv').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>q('df').textContent=b.dataset.o==s?'آفرین! ⭐':'دوباره دقت کن')};
+q('da').onclick=()=>{if(html){add(html);q('dz').style.display='none'}};
+q('dx').onclick=()=>q('dz').style.display='none';
+const b=document.createElement('button');b.textContent='🔢 اعشار';b.onclick=()=>{q('dz').style.display='flex';up()};
+q('recBtn').parentNode.insertBefore(b,q('upload'));
+})();
+</script>
+<script>
+(()=>{
+const K=['bg','bar','chip','chip-on','text','paper','line','b1','b2','b3'];
+const T=[['🤍 ساده',null],
+['🌸 صورتی','#fdeef4 #fff0f6 #ffd9e8 #f7a8c8 #5c1f3d #fff8fb #f8cfe0 #f7a8c8 #f48fb1 #d6739f'],
+['🌊 دریایی','#e6f4fb #f2fbff #cdeafa #8fd0f2 #103a55 #f4fbff #c3e3f5 #7fd3e8 #4aa8e0 #3b7fc4'],
+['🌿 جنگلی','#edf6e9 #f7fcf4 #d8edcd #a9d693 #213d1a #fbfef8 #d3e8c8 #c5e384 #7cc47a #3f9a6a'],
+['☀️ آفتابی','#fff6df #fffbee #ffe9b0 #ffd166 #523a00 #fffdf3 #f7e3a8 #ffd166 #ffb347 #f78c5c'],
+['💜 یاسی','#f2ecfd #faf7ff #e4d8fb #c3a9f5 #34205c #fbf9ff #ddd0f6 #d6b8ff #a98be8 #7b5fd0'],
+['🟩 تخته سبز','#12261c #1b3527 #2a4d39 #3f7354 #f1fff4 #1f4d36 #3c6b53 #b98a52 #a0723f #8a5c30'],
+['⬛ تخته سیاه','#101114 #1c1e23 #2e313a #4a4f5e #f5f5f5 #202226 #3a3d45 #b98a52 #a0723f #8a5c30'],
+['🌌 شب پرستاره','#0e1433 #19214a #27326b #4150a0 #eef1ff #141c42 #2c376e #9fb0ff #7b5fd0 #f48fb1']];
+const root=document.documentElement.style;
+function set(i){const c=T[i]&&T[i][1];K.forEach((k,j)=>c?root.setProperty('--'+k,c.split(' ')[j]):root.removeProperty('--'+k));try{localStorage.setItem('boardTheme',i)}catch(e){}}
+const sel=document.createElement('select');sel.setAttribute('aria-label','تم تخته');
+sel.innerHTML='<option value="" disabled selected>🎨 تم</option>'+T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
+sel.onchange=()=>{set(+sel.value);sel.selectedIndex=0};
+const r=document.getElementById('recBtn');r.parentNode.insertBefore(sel,r.parentNode.firstChild);
+let s=0;try{s=+localStorage.getItem('boardTheme')||0}catch(e){}if(s)set(s);
+})();
+</script>
+
+<script>
+(()=>{
+const u=48,bar=document.querySelector('.bar'),up=document.getElementById('upload');let gid=0;
+const A=[['#e63946',[[0,0],[4,0],[2,2]]],['#457b9d',[[0,0],[0,4],[2,2]]],['#2a9d8f',[[4,4],[4,2],[2,4]]],['#f4a261',[[0,4],[2,4],[3,3],[1,3]]],['#8e44ad',[[4,0],[4,2],[3,1]]],['#f0b030',[[3,1],[4,2],[3,3],[2,2]]],['#e76f9f',[[1,3],[3,3],[2,2]]]];
+function build(o){let pts=JSON.parse(o.dataset.b).map(([x,y])=>[(o.dataset.f=='1'?-x:x)*u,y*u]);
+ const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cy=pts.reduce((s,p)=>s+p[1],0)/pts.length,r=(+o.dataset.a||0)*Math.PI/180,co=Math.cos(r),si=Math.sin(r);
+ pts=pts.map(([x,y])=>{x-=cx;y-=cy;return[x*co-y*si,x*si+y*co]});
+ const mx=Math.min(...pts.map(p=>p[0]))-4,my=Math.min(...pts.map(p=>p[1]))-4;
+ pts=pts.map(([x,y])=>[Math.round((x-mx)*100)/100,Math.round((y-my)*100)/100]);
+ const w=Math.max(...pts.map(p=>p[0]))+4,hh=Math.max(...pts.map(p=>p[1]))+4,g='tg'+(++gid),pp=pts.map(p=>p.join(',')).join(' ');
+ o.dataset.p=JSON.stringify(pts);
+ o.innerHTML=`<svg width="${w}" height="${hh}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><polygon points="${pp}" fill="${o.dataset.c}" stroke="#0b2a3a" stroke-width="2.5" stroke-linejoin="round"/><polygon points="${pp}" fill="url(#${g})" stroke="#fff6" stroke-width="1" stroke-linejoin="round"/></svg>`}
+const V=o=>{const s=+o.dataset.s||1;return JSON.parse(o.dataset.p).map(([x,y])=>[o.offsetLeft+x*s,o.offsetTop+y*s])};
+function snap(o){const mine=V(o);let best=null;
+ layer.querySelectorAll('.obj[data-tg]').forEach(q=>{if(q===o)return;V(q).forEach(([qx,qy])=>mine.forEach(([x,y])=>{const d=Math.hypot(qx-x,qy-y);if(d<18&&(!best||d<best.d))best={d,dx:qx-x,dy:qy-y}}))});
+ if(best){o.style.left=o.offsetLeft+best.dx+'px';o.style.top=o.offsetTop+best.dy+'px'}}
+function redraw(o){const s=+o.dataset.s||1,cx=o.offsetLeft+o.offsetWidth*s/2,cy=o.offsetTop+o.offsetHeight*s/2;build(o);
+ o.style.left=cx-o.offsetWidth*s/2+'px';o.style.top=cy-o.offsetHeight*s/2+'px';snap(o);place()}
+window.tgRedraw=redraw;
+const mk=(id,t,f)=>{const x=document.createElement('button');x.id=id;x.textContent=t;x.onclick=f;bar.insertBefore(x,up);return x};
+const rot=mk('rot','⟳ چرخش ۴۵°',()=>{if(sel&&sel.dataset.tg){sel.dataset.a=((+sel.dataset.a)+45)%360;redraw(sel)}});
+const flip=mk('flip','⇋ قرینه',()=>{if(sel&&sel.dataset.tg){sel.dataset.f=sel.dataset.f=='1'?0:1;redraw(sel)}});
+rot.disabled=flip.disabled=true;
+const _sel=select;select=function(o){_sel(o);rot.disabled=flip.disabled=!(o&&o.dataset.tg)};
+mk('tgBtn','🧩 تانگرام',()=>{A.forEach(([c,pts])=>{const o=add('','tgp');o.dataset.tg=1;o.dataset.c=c;o.dataset.a=0;o.dataset.f=0;o.dataset.b=JSON.stringify(pts);build(o);
+ o.style.left=24+Math.min(...pts.map(p=>p[0]))*u-4+'px';o.style.top=40+Math.min(...pts.map(p=>p[1]))*u-4+'px'});select(null);
+ toast('هر تکه را بکشید و جدا کنید تا شکل تازه بسازید؛ تکه‌ها نزدیک هم که برسند می‌چسبند. برای چرخاندن، تکه را انتخاب کنید.',7000)});
+layer.addEventListener('pointerup',()=>{if(drag&&drag.o.dataset.tg){snap(drag.o);place()}},true);
+})();
+</script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+/* جدول جمع و تفریق */
+$('addTbl').onclick=()=>{const op=$('tbop').value,R=Math.min(10,Math.max(1,+$('tbr').value||5)),C=Math.min(10,Math.max(1,+$('tbc').value||5)),a=$('tbs1').value,b=$('tbs2').value;
+ let h='<table class="at"><tr><th class="c0"><svg width="26" height="20" viewBox="0 0 26 20"><path d="M3 18C3 9 9 4 19 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M15 0l8 4-7 6z" fill="#fff"/></svg><b>'+(op=='+'?'+':'−')+'</b></th>';
+ for(let c=0;c<C;c++)h+='<th>'+(a===''?'':fa(+a+c))+'</th>';h+='</tr>';
+ for(let r=0;r<R;r++)h+='<tr><th>'+(b===''?'':fa(+b+r))+'</th>'+'<td></td>'.repeat(C)+'</tr>';
+ add(h+'</table>','tbl')};
+/* شکل‌های تقارن: نیمه‌ی ردیف‌ها، آخرین خانه کنار محور */
+const SH={'❤️ قلب':['..###.','.#####','######','######','.#####','..####','...###','....##','.....#'],
+'🏠 خانه':['.....#','....##','...###','..####','.#####','.#####','.###..','.###..'],
+'🌲 درخت':['.....#','....##','...###','..####','...###','..####','.#####','....##'],
+'🦋 پروانه':['##...#','####.#','####.#','.#####','.#####','####.#','####.#','##...#'],
+'💎 الماس':['.....#','....##','...###','..####','..####','...###','....##','.....#'],
+'🚀 موشک':['.....#','....##','...###','...###','...###','...###','.#.###','##..##'],
+'⬜ بوم خالی':['......','......','......','......','......','......','......','......']};
+window.SYMS=SH;
+$('syf').innerHTML=Object.keys(SH).map(k=>`<option>${k}</option>`).join('');
+function symSvg(rows,side,col,ans){const n=rows.length,k=26,W=12*k,H=n*k;let g='';
+ for(let y=0;y<n;y++)for(let x=0;x<6;x++){const f=rows[y][x]=='#',pc=side=='L'?x:11-x,ac=side=='L'?11-x:x,st='stroke="currentColor" stroke-opacity=".35"';
+  g+=`<rect x="${pc*k}" y="${y*k}" width="${k}" height="${k}" fill="${f?col:'transparent'}" ${st}${f?'':' data-c="1"'}/>`;
+  if(ans&&f)g+=`<rect x="${ac*k}" y="${y*k}" width="${k}" height="${k}" fill="${col}" opacity=".3" pointer-events="none"/>`;
+  g+=`<rect x="${ac*k}" y="${y*k}" width="${k}" height="${k}" fill="transparent" ${st} data-c="1"/>`}
+ return`<svg width="${W}" height="${H+12}" viewBox="0 -6 ${W} ${H+12}">${g}<line x1="${W/2}" y1="-6" x2="${W/2}" y2="${H+6}" stroke="#ff4d6d" stroke-width="3" stroke-dasharray="7 5" pointer-events="none"/></svg>`}
+$('addSym').onclick=()=>{add(symSvg(SH[$('syf').value],$('syside').value,$('color').value,$('syans').checked),'sym');
+ toast('با انگشت روی خانه‌ها بزنید تا رنگ شوند. برای اینکه شکل جابجا نشود، آن را «قفل» کنید.',6000)};
+let ts=null;
+layer.addEventListener('pointerdown',e=>ts={x:e.clientX,y:e.clientY},true);
+layer.addEventListener('pointerup',e=>{if(!ts)return;const d=Math.hypot(e.clientX-ts.x,e.clientY-ts.y);ts=null;if(d>6)return;
+ const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!el.dataset||!el.dataset.c||!el.closest('.sym'))return;
+ const c=$('color').value;el.setAttribute('fill',el.getAttribute('fill')==c?'transparent':c)},true);
+})();
+</script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+const mkEl=(c,t)=>{const e=document.createElement('div');e.className=c;if(t)e.textContent=t;layer.appendChild(e);return e};
+const dl=mkEl('dl','✕'),ro=mkEl('ro','⟳'),cm=mkEl('cm');let zt=10,zb=0;
+const mkb=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;cm.appendChild(b);return b};
+mkb('کپی',()=>sel&&$('copy').click());
+mkb('بیاور رو',()=>{if(sel)sel.style.zIndex=++zt});
+mkb('ببر زیر',()=>{if(sel)sel.style.zIndex=--zb});
+const lkb=mkb('قفل',()=>{if(!sel)return;sel.dataset.lock=sel.dataset.lock=='1'?'':'1';place()});
+[dl,ro,cm].forEach(e=>e.addEventListener('pointerdown',x=>x.stopPropagation()));
+dl.addEventListener('pointerdown',e=>{e.preventDefault();if(sel)$('del').click()});
+function setRot(o,v){if(o.dataset.tg){o.dataset.a=v;tgRedraw(o);return}
+ let w=o.firstElementChild;if(!(w&&w.classList.contains('rin'))){const d=document.createElement('div');d.className='rin';while(o.firstChild)d.appendChild(o.firstChild);o.appendChild(d);w=d}
+ w.style.transform=`rotate(${v}deg)`;o.dataset.r=v;place()}
+let rt=null;
+ro.addEventListener('pointerdown',e=>{if(!sel)return;e.preventDefault();ro.setPointerCapture(e.pointerId);
+ const r=layer.getBoundingClientRect(),s=+sel.dataset.s||1,cx=r.left+sel.offsetLeft+sel.offsetWidth*s/2,cy=r.top+sel.offsetTop+sel.offsetHeight*s/2;
+ rt={cx,cy,a0:Math.atan2(e.clientY-cy,e.clientX-cx),r0:+(sel.dataset.tg?sel.dataset.a:sel.dataset.r)||0}});
+ro.addEventListener('pointermove',e=>{if(!rt||!sel)return;const d=(Math.atan2(e.clientY-rt.cy,e.clientX-rt.cx)-rt.a0)*180/Math.PI;setRot(sel,(((Math.round((rt.r0+d)/15)*15)%360)+360)%360)});
+ro.addEventListener('pointerup',()=>rt=null);ro.addEventListener('pointercancel',()=>rt=null);
+place=function(){const E=[rh,ph,dl,ro,cm];if(!sel){E.forEach(e=>e.style.display='none');return}
+ const s=+sel.dataset.s||1,L=sel.offsetLeft,T=sel.offsetTop,W=sel.offsetWidth*s,H=sel.offsetHeight*s,lk=sel.dataset.lock=='1',at=(e,x,y,d)=>{e.style.display=d;e.style.left=x+'px';e.style.top=y+'px'};
+ at(dl,L,T,'flex');at(rh,L+W,T+H,lk?'none':'block');at(ph,L+W,T,lk?'none':'flex');
+ at(ro,L+W/2,Math.max(16,T-30),(!lk&&!sel.classList.contains('grp')&&!sel.querySelector('.hnd'))?'flex':'none');
+ at(cm,Math.min(layer.clientWidth-125,Math.max(125,L+W/2)),Math.max(58,T-52),'flex');lkb.textContent=lk?'باز کردن قفل':'قفل'};
+/* neon pens */
+['#39f5ff','#ff3ea5','#ffe600','#7cff4f','#ffffff'].forEach((c,i)=>{const b=document.querySelectorAll('.sw')[i];if(b){b.dataset.c=c;b.style.background=c}});
+$('color').value='#39f5ff';
+$('theme').addEventListener('click',()=>{$('color').value=document.documentElement.dataset.theme=='light'?'#5b3fc4':'#39f5ff'});
+})();
+</script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),bar=document.querySelector('.bar'),tabs=document.querySelector('.tabs');
+const kids=[...bar.children];
+const by=f=>kids.filter(f);
+const tools=by(e=>e.dataset&&e.dataset.tool),sws=by(e=>e.classList.contains('sw'));
+const txt=(e,t)=>e.tagName=='BUTTON'&&e.textContent.includes(t);
+const mathExtra=by(e=>txt(e,'کسر و مساحت')||txt(e,'ساعت')||txt(e,'اعشار')||txt(e,'تانگرام'));
+const camBtn=by(e=>txt(e,'ضبط دوربین'));
+const themeSel=by(e=>e.tagName=='SELECT'&&e.id!='bg');
+const G=[
+ ['✏️','قلم',[...tools,$('color'),...sws,$('size')]],
+ ['✋','ویرایش',[$('undo'),$('redo'),$('rot'),$('flip'),$('big'),$('small'),$('copy'),$('ungroup'),$('del'),$('clear')]],
+ ['➕','ریاضی',[...tabs.querySelectorAll('[data-p]'),...mathExtra]],
+ ['📁','فایل',[$('upload'),$('recBtn'),...camBtn]],
+ ['🎨','زمینه',[$('bg'),...themeSel,$('theme')]],
+ ['ℹ️','درباره',[bar.querySelector('.credit2')]]
+];
+const nav=document.createElement('div'),sub=document.createElement('div'),tg=document.createElement('button');
+nav.className='nav';sub.className='sub';tg.className='tg';tg.textContent='⌃';
+document.body.prepend(tg);document.body.prepend(sub);document.body.prepend(nav);
+const fit=()=>window.dispatchEvent(new Event('resize'));
+const pages=G.map(g=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%';g[2].forEach(e=>e&&d.appendChild(e));sub.appendChild(d);return d});
+function show(n){
+ nav.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('act',i==n));
+ pages.forEach((p,i)=>p.hidden=i!=n);
+ if(G[n][1]!='ریاضی'){$('pn').hidden=true;document.querySelectorAll('.sec').forEach(x=>x.hidden=true)}
+ sub.hidden=false;tg.textContent='⌃';setTimeout(fit,0)}
+G.forEach((g,i)=>{const b=document.createElement('button');b.innerHTML='<i>'+g[0]+'</i>'+g[1];b.onclick=()=>show(i);nav.appendChild(b)});
+tg.onclick=()=>{sub.hidden=!sub.hidden;tg.textContent=sub.hidden?'⌄':'⌃';setTimeout(fit,0)};
+show(0);bar.remove();tabs.remove();
+})();
+</script>
+</body>
+</html>
